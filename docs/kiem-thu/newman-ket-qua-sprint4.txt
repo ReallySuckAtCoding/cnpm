@@ -1,0 +1,232 @@
+newman
+
+BlueMoon Sprint 4 – kiểm thử API US-010, 017, 018, 019, 020
+
+→ S-0 Đăng nhập admin
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.21kB, 99ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập bqt01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 79ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập xem01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 78ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập thu01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.11kB, 77ms]
+  ✓  HTTP 200
+
+→ Điểm sức khỏe không cần đăng nhập
+  GET http://localhost:8080/api/v1/he-thong/suc-khoe [200 OK, 513B, 5ms]
+  ✓  HTTP 200
+  ✓  UP + CSDL OK
+
+→ Phân quyền: bqt01 (không có KHOAN_THU_XEM) xem thống kê phí -> 403
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11 [403 Forbidden, 575B, 9ms]
+  ✓  HTTP 403
+
+→ Thiếu kỳ -> 400
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc [400 Bad Request, 623B, 12ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ Kỳ sai định dạng -> 400
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-13 [400 Bad Request, 589B, 13ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ Ngày chốt sai định dạng -> 400
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11&ngayChot=30/11/2026 [400 Bad Request, 614B, 11ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ AC-018A T=14/11: chưa có giao dịch, đã thu 0
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11&ngayChot=2026-11-14 [200 OK, 5.91kB, 54ms]
+  ✓  HTTP 200
+  ✓  Phải thu > 0, đã thu 0, tỷ lệ 0
+  ✓  Chốt 23:59:59 ngày 14/11
+
+→ AC-018A/B T=30/11 (đúng hạn): HD002 đã nộp, chưa hộ nào quá hạn
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11&ngayChot=2026-11-30 [200 OK, 5.94kB, 38ms]
+  ✓  HTTP 200
+  ✓  Phải thu không đổi theo T
+  ✓  Đã thu = bảng kê HD002, HD002 Đã nộp
+  ✓  Còn thiếu = phải thu - đã thu
+  ✓  Tỷ lệ = đã thu/phải thu×100 (2 số lẻ)
+  ✓  Ngày D chưa quá hạn
+  ✓  Tổng theo loại phí = tổng chung
+
+→ AC-018B T=01/12 (D+1): hộ chưa nộp thành quá hạn 1 ngày
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11&ngayChot=2026-12-01 [200 OK, 10.59kB, 31ms]
+  ✓  HTTP 200
+  ✓  Số hộ quá hạn = số hộ chưa nộp, > 0
+  ✓  Quá hạn 1 ngày
+  ✓  HD002 không trong danh sách quá hạn
+
+→ AC-018C Kỳ chưa phát hành: phải thu 0 -> Không áp dụng
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-05&ngayChot=2026-05-31 [200 OK, 730B, 14ms]
+  ✓  HTTP 200
+  ✓  Tỷ lệ null + ghi chú Không áp dụng
+
+→ Phân quyền: bqt01 xem thống kê đóng góp -> 403
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop?dotId=1 [403 Forbidden, 576B, 8ms]
+  ✓  HTTP 403
+
+→ AC-019A/B Đợt DOT-2026-01 chốt 31/10: 2 hộ, 300.000 đ
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop?dotId=1&ngayChot=2026-10-31 [200 OK, 1.33kB, 25ms]
+  ✓  HTTP 200
+  ✓  Tổng thực nhận 300.000
+  ✓  2 hộ tham gia, 2 giao dịch
+  ✓  AC-019C nêu mẫu số, không tính nợ
+  ✓  Không có trường còn thiếu/nợ
+  ✓  Tỷ lệ tham gia = hộ tham gia/hộ xét
+
+→ AC-019A Chỉ tính giao dịch đến T (chốt 17/10: 1 hộ, 100.000)
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop?dotId=1&ngayChot=2026-10-17 [200 OK, 1.2kB, 21ms]
+  ✓  HTTP 200
+  ✓  1 hộ, 100.000
+
+→ Đợt không tồn tại -> 404
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop?dotId=999999 [404 Not Found, 560B, 11ms]
+  ✓  HTTP 404
+
+→ Phân quyền: bqt01 tra cứu khoản thu -> 403
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=HD002 [403 Forbidden, 576B, 9ms]
+  ✓  HTTP 403
+
+→ AC-017A Lọc kỳ 11/2026 + HD002: chỉ phí bắt buộc, đã nộp có số phiếu
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=HD002&thang=2026-11 [200 OK, 1.12kB, 46ms]
+  ✓  HTTP 200
+  ✓  1 dòng BAT_BUOC
+  ✓  Đã nộp, phiếu PT-202611-00001
+  ✓  Bộ lọc được nêu
+
+→ AC-017A Lọc theo đợt: chỉ đóng góp tự nguyện, không có phải thu/còn thiếu
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?dotId=1 [200 OK, 1.67kB, 20ms]
+  ✓  HTTP 200
+  ✓  Có 2 dòng TU_NGUYEN
+  ✓  Không phát sinh nợ
+
+→ AC-017C Xem lại phiếu cũ: số phiếu không đổi
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=HD002&thang=2026-11 [200 OK, 1.12kB, 28ms]
+  ✓  HTTP 200
+  ✓  Vẫn PT-202611-00001
+
+→ AC-017B Không có kết quả -> danh sách rỗng + thông báo
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=KHONG-TON-TAI-XYZ [200 OK, 801B, 11ms]
+  ✓  HTTP 200
+  ✓  Rỗng + thông báo
+
+→ Phân trang sai (size=0) -> 400
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?size=0 [400 Bad Request, 574B, 8ms]
+  ✓  HTTP 400
+
+→ AC-020C bqt01 xuất báo cáo phí -> 403, không có file
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/phi-bat-buoc/xuat?thang=2026-11 [403 Forbidden, 576B, 9ms]
+  ✓  HTTP 403
+  ✓  Không trả file
+
+→ AC-020A Xuất XLSX phí bắt buộc kỳ 11/2026
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/phi-bat-buoc/xuat?thang=2026-11&ngayChot=2026-12-01 [200 OK, 7kB, 1097ms]
+  ✓  HTTP 200
+  ✓  Kiểu XLSX
+  ✓  Tên file .xlsx
+  ✓  Có nội dung
+
+→ AC-020B Xuất kỳ không có dữ liệu vẫn có file (ghi Không có dữ liệu)
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/phi-bat-buoc/xuat?thang=2026-05 [200 OK, 4.96kB, 59ms]
+  ✓  HTTP 200
+  ✓  Kiểu XLSX
+  ✓  Tên file .xlsx
+
+→ AC-020A Xuất XLSX đóng góp tự nguyện
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/dong-gop/xuat?dotId=1 [200 OK, 5.14kB, 69ms]
+  ✓  HTTP 200
+  ✓  Kiểu XLSX
+  ✓  Tên file .xlsx
+  ✓  Có nội dung
+
+→ AC-020A Xuất XLSX kết quả tra cứu
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/tra-cuu/xuat?tuKhoa=HD002 [200 OK, 4.98kB, 92ms]
+  ✓  HTTP 200
+  ✓  Kiểu XLSX
+  ✓  Tên file .xlsx
+  ✓  Có nội dung
+
+→ Xuất sai kỳ -> 400, không có file
+  GET http://localhost:8080/api/v1/bao-cao/thu-phi/phi-bat-buoc/xuat?thang=abc [400 Bad Request, 589B, 9ms]
+  ✓  HTTP 400
+  ✓  Không trả file
+
+→ AC-010C thu01 (không có HO_DAN_XEM) xem báo cáo dân cư -> 403
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=HO [403 Forbidden, 575B, 11ms]
+  ✓  HTTP 403
+
+→ AC-010C thu01 xuất báo cáo dân cư -> 403, không có file
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu/xuat?loai=HO [403 Forbidden, 576B, 8ms]
+  ✓  HTTP 403
+  ✓  Không trả file
+
+→ AC-010D Báo cáo hộ, tìm HD001
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=HO&ngay=2026-12-01&tuKhoa=HD001 [200 OK, 1.01kB, 40ms]
+  ✓  HTTP 200
+  ✓  1 hộ HD001
+  ✓  AC-010A Bộ lọc được nêu
+
+→ AC-010D Báo cáo nhân khẩu, không xuất số CCCD
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=NHAN_KHAU&tuKhoa=HD001 [200 OK, 1.41kB, 45ms]
+  ✓  HTTP 200
+  ✓  Có nhân khẩu HD001
+  ✓  Không có cột CCCD
+
+→ Báo cáo biến động theo khoảng
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=BIEN_DONG&tuNgay=2026-01-01&denNgay=2026-12-31 [200 OK, 6.29kB, 42ms]
+  ✓  HTTP 200
+  ✓  Có phần dữ liệu
+
+→ Báo cáo tạm trú/tạm vắng theo khoảng
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=TAM_TRU_TAM_VANG&tuNgay=2026-01-01&denNgay=2026-12-31 [200 OK, 1.61kB, 18ms]
+  ✓  HTTP 200
+
+→ AC-010B Không có kết quả -> danh sách rỗng
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=HO&tuKhoa=KHONG-TON-TAI-XYZ [200 OK, 928B, 21ms]
+  ✓  HTTP 200
+  ✓  0 dòng
+
+→ Loại báo cáo sai -> 400
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=SAI [400 Bad Request, 674B, 10ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ Khoảng ngày ngược -> 400
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu?loai=BIEN_DONG&tuNgay=2026-12-31&denNgay=2026-01-01 [400 Bad Request, 627B, 8ms]
+  ✓  HTTP 400
+
+→ AC-010A Xuất XLSX báo cáo hộ
+  GET http://localhost:8080/api/v1/bao-cao/dan-cu/xuat?loai=HO&tuKhoa=HD001 [200 OK, 4.66kB, 47ms]
+  ✓  HTTP 200
+  ✓  Kiểu XLSX
+  ✓  Tên file .xlsx
+  ✓  Có nội dung
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 39 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 39 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  0 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 92 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 2.8s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 64.45kB (approx)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 58ms [min: 5ms, max: 1097ms, s.d.: 170ms] │
+└──────────────────────────────────────────────────────────────────┘

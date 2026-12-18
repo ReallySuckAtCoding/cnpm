@@ -1,0 +1,21 @@
+BlueMoon desktop – tự kiểm tra lúc 2026-12-12T16:03:45
+Java 21.0.13.1 · JavaFX 21.0.5+1 · Linux · backend http://127.0.0.1:8080 (app tự khởi động)
+[ĐẠT] DT-01 Mở được giao diện đăng nhập trong cửa sổ Java (không cần trình duyệt)
+[ĐẠT] DT-02 Cầu nối desktop (window.bluemoonDesktop) đã gắn
+[ĐẠT] DT-03 Đăng nhập admin qua giao diện, vào trang chủ, backend cấp phiên
+[ĐẠT] DT-04 Màn hình Sprint 1 hộ dân (ho-dan.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình Sprint 2 nhân khẩu (nhan-khau.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình Sprint 3 kỳ thu (ky-thu.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình Sprint 3 thu phí (thu-phi.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình US-017 tra cứu (tra-cuu-khoan-thu.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình US-018 thống kê phí (thong-ke-thu-phi.html?thang=2026-11) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình US-019 thống kê đóng góp (thong-ke-dong-gop.html) hiển thị, gọi API thành công
+[ĐẠT] DT-04 Màn hình US-010 báo cáo dân cư (bao-cao-dan-cu.html) hiển thị, gọi API thành công
+[ĐẠT] DT-05 Gọi API thống kê kỳ 11/2026 từ desktop (phải thu|đã thu|hộ quá hạn = 16956000|696000|19)
+[ĐẠT] DT-06 Sprint 3: thu đủ một bảng kê, gửi lặp trả lại cùng phiếu (PT-202612-00004|BK-202611-HD001|true)
+[ĐẠT] DT-07 Sprint 3: xem phiếu thu PT-202612-00004 trong desktop
+[ĐẠT] DT-08 Nút In gọi được cầu nối in của desktop
+[ĐẠT] DT-09 Xuất báo cáo dân cư XLSX qua cầu nối desktop (bao-cao-dan-cu-ho-20261212-160407.xlsx)
+[ĐẠT] DT-10 Xuất báo cáo thu phí XLSX (US-020) qua cầu nối desktop (bao-cao-phi-bat-buoc-20261212-160410.xlsx)
+Tổng: 17/17 bước đạt.
+[ĐẠT] DT-11 Đóng app: dừng tiến trình backend do app khởi động, cổng http://127.0.0.1:8080 đã đóng

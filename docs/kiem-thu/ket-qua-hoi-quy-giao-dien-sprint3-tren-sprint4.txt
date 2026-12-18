@@ -1,0 +1,24 @@
+Đạt Menu phi01 có "Kỳ thu & phát hành", không có "Thu phí bắt buộc"
+Đạt US-013 Kỳ chưa lập hiển thị trạng thái Chưa lập
+Đạt US-013 Thông báo "Đã lập xong bảng kê dự thảo cho kỳ 12/2026."
+Đạt US-013 Cảnh báo "Phát hiện 1 hộ thiếu dữ liệu diện tích hoặc đơn giá"
+Đạt US-013 Tab hộ hợp lệ có 20 bảng kê dự thảo (seed sạch: 20)
+Đạt US-013 Chi tiết HD001: 66,2 m² × 5.000 = 331.000 đ
+Đạt US-013 Tab lỗi có HD030 thiếu diện tích căn C-101
+Đạt US-014 Thiếu hạn nộp → "Vui lòng chọn ngày hạn nộp tiền trước khi phát hành."
+Đạt US-014 "Đã phát hành thành công 20 thông báo thu phí kỳ 12/2026."
+Đạt US-014 Sau phát hành nút Phát hành bị khóa (không còn dự thảo)
+Đạt US-014 Thông báo HD001 có mã BK-202612-HD001, hạn 31/12/2026, tổng 794.400 đ
+Đạt THU_TIEN: thu01 xem kỳ thu nhưng không thấy nút lập/phát hành
+Đạt US-015 Danh sách bảng kê chưa nộp kỳ 12/2026 có dữ liệu
+Đạt US-015 Chưa chọn hình thức → "Vui lòng chọn hình thức thanh toán."
+Đạt US-015 Thu 500.000 → từ chối "Số tiền thực nhận phải bằng đúng … (794.400 đ)"
+Đạt US-015 Thu đúng → phiếu thu PT-…, bằng chữ, chân phiếu khóa chỉnh sửa
+Đạt MH-07 Phiếu thu không có nút Sửa/Xóa
+Đạt US-015 Bảng kê HD001 chuyển Đã nộp, có nút Xem phiếu
+Đạt US-016 Hộ chưa đóng hiển thị "Chưa ghi nhận đóng góp"
+Đạt US-016 Số tiền 0 → "Số tiền đóng góp tự nguyện phải lớn hơn 0 đồng."
+Đạt US-016 Ghi nhận thành công, hỏi mở phiếu
+Đạt US-016 Phiếu thu đóng góp tự nguyện 150.000 đ
+Đạt US-016 Đợt đã kết thúc: cảnh báo, không có nút Ghi nhận
+Đạt THU_TIEN: phi01 mở thu-phi.html → trang 403

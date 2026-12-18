@@ -50,6 +50,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/dang-nhap", "/api/v1/tai-khoan/dang-ky").permitAll()
+                        // Sprint 4: desktop kiểm tra backend + CSDL trước khi mở giao diện; không có dữ liệu nghiệp vụ
+                        .requestMatchers(HttpMethod.GET, "/api/v1/he-thong/suc-khoe").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         // Trang tĩnh, Swagger: không chứa dữ liệu nghiệp vụ; dữ liệu chỉ lấy qua /api có kiểm tra quyền

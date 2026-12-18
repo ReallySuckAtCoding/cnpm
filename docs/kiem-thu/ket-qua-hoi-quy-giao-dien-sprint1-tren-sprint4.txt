@@ -1,0 +1,34 @@
+Đạt S1-04 Token hết hạn → tự chuyển login.html
+Đạt US-001 Trùng tên đăng nhập hiện lỗi dưới trường
+Đạt US-001 Đăng ký qua giao diện hiện thông báo chờ duyệt
+Đạt US-001 Quản trị duyệt qua giao diện (yêu cầu rời tab Chờ duyệt)
+Đạt US-002/005 Tài khoản mới đăng nhập, không thấy menu Tài khoản & phân quyền
+Đạt US-005 Chỉ quyền Xem: nút Tạo hồ sơ hộ bị ẩn
+Đạt US-004 SĐT sai định dạng báo lỗi dưới trường
+Đạt US-004 Lưu SĐT hợp lệ, tải lại vẫn còn
+Đạt US-003 Sai mật khẩu hiện tại báo lỗi
+Đạt US-003 Đổi MK thành công → về trang đăng nhập
+Đạt US-003 Đăng nhập bằng mật khẩu mới
+Đạt US-006 Trùng mã hộ báo lỗi dưới trường
+Đạt US-006 Tạo hộ HD021 và tìm lại được
+Đạt US-005 Sau khi quản trị đổi quyền, phiên cũ bị đưa về đăng nhập
+Đạt US-005 Đăng nhập lại có quyền Sửa: thấy nút Tạo hồ sơ hộ
+Đạt US-002 Đăng xuất (có hộp xác nhận) về trang đăng nhập
+Đạt US-002 Sau đăng xuất bấm Back không xem lại được trang nghiệp vụ
+Đạt	S1-04 Token hết hạn → tự chuyển login.html
+Đạt	US-001 Trùng tên đăng nhập hiện lỗi dưới trường
+Đạt	US-001 Đăng ký qua giao diện hiện thông báo chờ duyệt
+Đạt	US-001 Quản trị duyệt qua giao diện (yêu cầu rời tab Chờ duyệt)
+Đạt	US-002/005 Tài khoản mới đăng nhập, không thấy menu Tài khoản & phân quyền
+Đạt	US-005 Chỉ quyền Xem: nút Tạo hồ sơ hộ bị ẩn
+Đạt	US-004 SĐT sai định dạng báo lỗi dưới trường
+Đạt	US-004 Lưu SĐT hợp lệ, tải lại vẫn còn
+Đạt	US-003 Sai mật khẩu hiện tại báo lỗi
+Đạt	US-003 Đổi MK thành công → về trang đăng nhập
+Đạt	US-003 Đăng nhập bằng mật khẩu mới
+Đạt	US-006 Trùng mã hộ báo lỗi dưới trường
+Đạt	US-006 Tạo hộ HD021 và tìm lại được
+Đạt	US-005 Sau khi quản trị đổi quyền, phiên cũ bị đưa về đăng nhập
+Đạt	US-005 Đăng nhập lại có quyền Sửa: thấy nút Tạo hồ sơ hộ
+Đạt	US-002 Đăng xuất (có hộp xác nhận) về trang đăng nhập
+Đạt	US-002 Sau đăng xuất bấm Back không xem lại được trang nghiệp vụ

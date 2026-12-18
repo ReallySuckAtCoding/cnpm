@@ -1,0 +1,20 @@
+Đạt Menu thu01 có nhóm "Tra cứu & báo cáo" với Tra cứu khoản thu, Thống kê phí bắt buộc
+Đạt Menu thu01 (không có HO_DAN_XEM) không có Báo cáo dân cư
+Đạt US-017 Lọc HD002 kỳ 11/2026 thấy bảng kê BK-202611-HD002 và phiếu PT-202611-00001
+Đạt US-017 Lọc theo đợt DOT-2026-01 chỉ ra dòng đóng góp tự nguyện
+Đạt US-017 Không có kết quả hiển thị thông báo rõ ràng
+Đạt US-020 Xuất XLSX tra cứu: bao-cao-tra-cuu-khoan-thu-20261212-160314.xlsx
+Đạt US-018 Chốt đúng hạn 30/11: 0 hộ quá hạn
+Đạt US-018 Chốt 01/12 (D+1): danh sách quá hạn có HD001, không có HD002
+Đạt US-018 Có tỷ lệ thu theo tiền (%)
+Đạt US-020 Xuất XLSX thống kê phí: bao-cao-phi-bat-buoc-20261212-160317.xlsx
+Đạt US-018 Kỳ không phát hành: tỷ lệ "Không áp dụng"
+Đạt US-019 Đợt DOT-2026-01: tổng 300.000 đ, 2 hộ
+Đạt US-019 Nêu mẫu số, không tính nợ
+Đạt US-020 Xuất XLSX đóng góp: bao-cao-dong-gop-20261212-160320.xlsx
+Đạt US-010 thu01 mở báo cáo dân cư bằng URL → trang 403
+Đạt Menu bqt01 có Báo cáo dân cư, không có Thống kê phí bắt buộc
+Đạt US-010 Báo cáo hộ tìm HD001 có đúng 1 hộ và nêu điều kiện lọc
+Đạt US-010 Xuất XLSX báo cáo dân cư: bao-cao-dan-cu-ho-20261212-160323.xlsx
+Đạt US-010 Báo cáo biến động theo khoảng hiển thị tiêu đề
+Đạt US-020 bqt01 mở thống kê thu phí bằng URL → trang 403

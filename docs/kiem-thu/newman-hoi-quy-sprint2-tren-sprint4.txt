@@ -1,0 +1,318 @@
+newman
+
+BlueMoon Sprint 2 – kiểm thử API US-007, 008, 009, 011, 012
+
+→ S-0 Đăng nhập admin
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.21kB, 86ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập bqt01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 72ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập xem01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 73ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập phi01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.14kB, 82ms]
+  ✓  HTTP 200
+
+→ Chuẩn bị: tìm hộ HD012
+  GET http://localhost:8080/api/v1/ho-dan?tuKhoa=HD012 [200 OK, 779B, 15ms]
+  ✓  HTTP 200
+
+→ Chuẩn bị: tìm hộ HD011
+  GET http://localhost:8080/api/v1/ho-dan?tuKhoa=HD011 [200 OK, 783B, 11ms]
+  ✓  HTTP 200
+
+→ Chuẩn bị: tìm hộ HD001
+  GET http://localhost:8080/api/v1/ho-dan?tuKhoa=HD001 [200 OK, 780B, 13ms]
+  ✓  HTTP 200
+
+→ AC-007A Thêm nhân khẩu gắn hộ HD012
+  POST http://localhost:8080/api/v1/nhan-khau [201 Created, 1.38kB, 54ms]
+  ✓  HTTP 201
+  ✓  Mã NK và hộ
+
+→ AC-007A Thêm nhân khẩu thứ hai (trẻ em, không CCCD)
+  POST http://localhost:8080/api/v1/nhan-khau [201 Created, 1.38kB, 22ms]
+  ✓  HTTP 201
+  ✓  Không ép CCCD
+
+→ AC-007A Nhân khẩu mới hiện trong danh sách hộ
+  GET http://localhost:8080/api/v1/nhan-khau?hoDanId=12&tuKhoa=Kiểm Thử 37774 [200 OK, 1.29kB, 23ms]
+  ✓  HTTP 200
+  ✓  Có trong danh sách
+
+→ AC-007B Trùng CCCD -> 409
+  POST http://localhost:8080/api/v1/nhan-khau [409 Conflict, 696B, 15ms]
+  ✓  HTTP 409
+  ✓  ma_loi DINH_DANH_DA_TON_TAI
+  ✓  Lỗi dưới trường soDinhDanh
+
+→ AC-007B Thiếu họ tên -> 400
+  POST http://localhost:8080/api/v1/nhan-khau [400 Bad Request, 632B, 13ms]
+  ✓  HTTP 400
+  ✓  loi_truong.hoTen
+
+→ AC-007B Ngày sinh sau ngày ghi nhận -> 400
+  POST http://localhost:8080/api/v1/nhan-khau [400 Bad Request, 642B, 11ms]
+  ✓  HTTP 400
+  ✓  loi_truong.ngaySinh
+
+→ AC-007B Chủ hộ thứ hai cùng lúc -> 409
+  POST http://localhost:8080/api/v1/nhan-khau [409 Conflict, 931B, 11ms]
+  ✓  HTTP 409
+  ✓  ma_loi QUAN_HE_XUNG_DOT
+
+→ AC-007C Sửa hồ sơ: ghi nhật ký, giữ lịch sử cư trú
+  PUT http://localhost:8080/api/v1/nhan-khau/39 [200 OK, 1.58kB, 22ms]
+  ✓  HTTP 200
+  ✓  Lịch sử cư trú giữ nguyên
+  ✓  Nhật ký có trước → sau
+
+→ AC-007C Sửa kèm đổi hộ qua form hồ sơ -> 400
+  PUT http://localhost:8080/api/v1/nhan-khau/39 [400 Bad Request, 662B, 13ms]
+  ✓  HTTP 400
+
+→ AC-NFR-001A Tài khoản chỉ xem thêm nhân khẩu -> 403
+  POST http://localhost:8080/api/v1/nhan-khau [403 Forbidden, 576B, 10ms]
+  ✓  HTTP 403
+
+→ Phân quyền: tài khoản chỉ có quyền phí xem nhân khẩu -> 403
+  GET http://localhost:8080/api/v1/nhan-khau [403 Forbidden, 576B, 5ms]
+  ✓  HTTP 403
+
+→ AC-008C Dữ liệu demo: HD001 ngày 31/10/2026 có NK00003
+  GET http://localhost:8080/api/v1/ho-dan/1/nhan-khau?ngay=2026-10-31 [200 OK, 1.17kB, 23ms]
+  ✓  HTTP 200
+  ✓  Có NK00003
+
+→ AC-008C Dữ liệu demo: HD001 ngày 01/11/2026 không còn NK00003
+  GET http://localhost:8080/api/v1/ho-dan/1/nhan-khau?ngay=2026-11-01 [200 OK, 994B, 9ms]
+  ✓  HTTP 200
+  ✓  Không còn NK00003
+
+→ AC-008B Chuyển đi đúng ngày bắt đầu cư trú -> 409
+  POST http://localhost:8080/api/v1/bien-dong [409 Conflict, 759B, 16ms]
+  ✓  HTTP 409
+  ✓  ma_loi KHOANG_CU_TRU_XUNG_DOT
+  ✓  Lỗi dưới trường ngày
+
+→ AC-008B Chuyển đến hộ khác khi chưa chuyển đi -> 409
+  POST http://localhost:8080/api/v1/bien-dong [409 Conflict, 829B, 11ms]
+  ✓  HTTP 409
+  ✓  ma_loi KHOANG_CU_TRU_XUNG_DOT
+
+→ AC-008A Chuyển đi khỏi HD012 từ ngày mai
+  POST http://localhost:8080/api/v1/bien-dong [201 Created, 700B, 18ms]
+  ✓  HTTP 201
+  ✓  Hộ cũ HD012
+
+→ AC-008A Hôm nay (D-1) vẫn thuộc HD012
+  GET http://localhost:8080/api/v1/ho-dan/12/nhan-khau?ngay=2026-12-12 [200 OK, 1.18kB, 9ms]
+  ✓  HTTP 200
+  ✓  Còn trong hộ
+
+→ AC-008A Ngày mai (D) không còn thuộc HD012
+  GET http://localhost:8080/api/v1/ho-dan/12/nhan-khau?ngay=2026-12-13 [200 OK, 998B, 9ms]
+  ✓  HTTP 200
+  ✓  Không còn trong hộ
+
+→ AC-008B Chuyển đến với ngày trước ngày chuyển đi -> 409
+  POST http://localhost:8080/api/v1/bien-dong [409 Conflict, 833B, 9ms]
+  ✓  HTTP 409
+  ✓  ma_loi KHOANG_CU_TRU_XUNG_DOT
+
+→ AC-008B Chuyển đến làm chủ hộ khi hộ đã có chủ hộ -> 409
+  POST http://localhost:8080/api/v1/bien-dong [409 Conflict, 943B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi QUAN_HE_XUNG_DOT
+
+→ AC-008C Chuyển đến HD011 từ ngày mai
+  POST http://localhost:8080/api/v1/bien-dong [201 Created, 708B, 13ms]
+  ✓  HTTP 201
+
+→ AC-008C HD011 hôm nay chưa có, ngày mai có
+  GET http://localhost:8080/api/v1/ho-dan/11/nhan-khau?ngay=2026-12-13 [200 OK, 1.01kB, 8ms]
+  ✓  HTTP 200
+  ✓  Có trong HD011 từ D
+
+→ AC-008C HD011 hôm nay chưa có nhân khẩu này
+  GET http://localhost:8080/api/v1/ho-dan/11/nhan-khau?ngay=2026-12-12 [200 OK, 834B, 8ms]
+  ✓  HTTP 200
+  ✓  Chưa có trước D
+
+→ US-008 Sổ biến động của nhân khẩu có 3 dòng
+  GET http://localhost:8080/api/v1/bien-dong?nhanKhauId=39 [200 OK, 1.3kB, 12ms]
+  ✓  HTTP 200
+  ✓  3 biến động
+
+→ US-008 Tài khoản chỉ xem ghi biến động -> 403
+  POST http://localhost:8080/api/v1/bien-dong [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ AC-009B Ngày kết thúc trước ngày bắt đầu -> 400
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [400 Bad Request, 657B, 14ms]
+  ✓  HTTP 400
+  ✓  ma_loi NGAY_KET_THUC_KHONG_HOP_LE
+  ✓  Lỗi dưới trường denNgay
+
+→ AC-009A Ghi tạm vắng từ hôm nay, chưa có ngày kết thúc
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [201 Created, 670B, 17ms]
+  ✓  HTTP 201
+  ✓  Đang hiệu lực
+
+→ AC-009B Khoảng chồng với tạm vắng đang mở -> 409
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [409 Conflict, 724B, 12ms]
+  ✓  HTTP 409
+  ✓  ma_loi KHOANG_CU_TRU_XUNG_DOT
+
+→ AC-009C Kết thúc tạm vắng (không xóa)
+  PUT http://localhost:8080/api/v1/tam-tru-tam-vang/4/ket-thuc [200 OK, 673B, 16ms]
+  ✓  HTTP 200
+  ✓  Có ngày kết thúc
+
+→ AC-009C Lịch sử còn bản ghi, hồ sơ gốc còn
+  GET http://localhost:8080/api/v1/nhan-khau/40 [200 OK, 1.95kB, 12ms]
+  ✓  HTTP 200
+  ✓  Còn 1 bản ghi tạm vắng
+
+→ AC-009C Dữ liệu demo: tạm vắng đã kết thúc vẫn hiện trong lịch sử
+  GET http://localhost:8080/api/v1/tam-tru-tam-vang?loai=TAM_VANG&size=100 [200 OK, 1.26kB, 18ms]
+  ✓  HTTP 200
+  ✓  Có bản ghi Đã kết thúc
+
+→ US-009 Tài khoản chỉ xem ghi tạm trú -> 403
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ US-011 Danh sách loại phí (2 loại, có giá áp dụng)
+  GET http://localhost:8080/api/v1/loai-phi [200 OK, 893B, 12ms]
+  ✓  HTTP 200
+  ✓  2 loại phí
+  ✓  Đã có đơn giá áp dụng
+
+→ Chuẩn bị: tháng bắt đầu cho phiên bản mới của phí quản lý
+  GET http://localhost:8080/api/v1/bieu-phi?loaiPhiId=2 [200 OK, 639B, 10ms]
+  ✓  HTTP 200
+
+→ AC-011B Đơn giá âm -> 400
+  POST http://localhost:8080/api/v1/bieu-phi [400 Bad Request, 656B, 15ms]
+  ✓  HTTP 400
+  ✓  Thông báo MH-01
+
+→ AC-011B Thiếu đơn giá -> 400
+  POST http://localhost:8080/api/v1/bieu-phi [400 Bad Request, 656B, 7ms]
+  ✓  HTTP 400
+  ✓  loi_truong.donGia
+
+→ AC-011B Ngày bắt đầu không phải ngày 1 -> 400
+  POST http://localhost:8080/api/v1/bieu-phi [400 Bad Request, 732B, 9ms]
+  ✓  HTTP 400
+  ✓  loi_truong.tuNgay
+
+→ AC-011B Giai đoạn chồng với phiên bản 01/2027 của phí dịch vụ -> 409
+  POST http://localhost:8080/api/v1/bieu-phi [409 Conflict, 826B, 9ms]
+  ✓  HTTP 409
+  ✓  ma_loi BIEU_PHI_CHONG_GIAI_DOAN
+
+→ AC-011A/C Thêm giá mới cho phí quản lý từ tháng sau
+  POST http://localhost:8080/api/v1/bieu-phi [201 Created, 652B, 13ms]
+  ✓  HTTP 201
+  ✓  Sắp áp dụng
+
+→ AC-011C Hôm nay vẫn tính giá cũ
+  GET http://localhost:8080/api/v1/bieu-phi/xem-truoc?loaiPhiId=2&dienTich=80&ngay=2026-12-12 [200 OK, 597B, 11ms]
+  ✓  HTTP 200
+  ✓  Đơn giá kỳ hiện tại không đổi
+
+→ AC-011A Từ tháng mới tính giá mới, HALF_UP về đồng
+  GET http://localhost:8080/api/v1/bieu-phi/xem-truoc?loaiPhiId=2&dienTich=80.55&ngay=2027-01-01 [200 OK, 605B, 10ms]
+  ✓  HTTP 200
+  ✓  80.55 × 7500.50 = 604165.275 → 604165
+
+→ AC-011C Không có API sửa giá phiên bản đã lưu -> 405
+  PUT http://localhost:8080/api/v1/bieu-phi/4 [405 Method Not Allowed, 584B, 8ms]
+  ✓  HTTP 405
+
+→ Phân quyền: bqt01 (không có quyền phí) xem biểu phí -> 403
+  GET http://localhost:8080/api/v1/loai-phi [403 Forbidden, 576B, 7ms]
+  ✓  HTTP 403
+
+→ Phân quyền: xem01 xem được biểu phí
+  GET http://localhost:8080/api/v1/bieu-phi [200 OK, 1.36kB, 14ms]
+  ✓  HTTP 200
+
+→ Phân quyền: xem01 thêm biểu phí -> 403
+  POST http://localhost:8080/api/v1/bieu-phi [403 Forbidden, 576B, 7ms]
+  ✓  HTTP 403
+
+→ AC-012A Tạo đợt đóng góp: mã riêng, tự nguyện
+  POST http://localhost:8080/api/v1/dot-dong-gop [201 Created, 772B, 18ms]
+  ✓  HTTP 201
+  ✓  Mã DOT-năm-số
+  ✓  Tự nguyện, đang mở
+
+→ AC-012A Thiếu tên -> 400 theo MH-02
+  POST http://localhost:8080/api/v1/dot-dong-gop [400 Bad Request, 668B, 9ms]
+  ✓  HTTP 400
+  ✓  Thông báo MH-02
+
+→ AC-012A Ngày kết thúc nhỏ hơn ngày bắt đầu -> 400
+  POST http://localhost:8080/api/v1/dot-dong-gop [400 Bad Request, 657B, 9ms]
+  ✓  HTTP 400
+  ✓  loi_truong.denNgay
+
+→ AC-012B Đợt mới không sinh nợ cho hộ nào
+  GET http://localhost:8080/api/v1/dot-dong-gop/4 [200 OK, 767B, 13ms]
+  ✓  HTTP 200
+  ✓  0 hộ, 0 đồng
+
+→ Chuẩn bị: tìm đợt demo DOT-2026-01 (đã có giao dịch)
+  GET http://localhost:8080/api/v1/dot-dong-gop?tuKhoa=DOT-2026-01 [200 OK, 906B, 13ms]
+  ✓  HTTP 200
+  ✓  Không được xóa
+
+→ AC-012C Xóa đợt đã có giao dịch -> 409
+  DELETE http://localhost:8080/api/v1/dot-dong-gop/1 [409 Conflict, 644B, 9ms]
+  ✓  HTTP 409
+  ✓  ma_loi DOT_DA_CO_GIAO_DICH
+
+→ AC-012C Kết thúc đợt
+  PUT http://localhost:8080/api/v1/dot-dong-gop/4/ket-thuc [200 OK, 784B, 15ms]
+  ✓  HTTP 200
+  ✓  Đã kết thúc, ngừng nhận
+
+→ AC-012C Đợt chưa có giao dịch xóa được
+  DELETE http://localhost:8080/api/v1/dot-dong-gop/4 [204 No Content, 371B, 23ms]
+  ✓  HTTP 204
+
+→ Phân quyền: bqt01 tạo đợt -> 403
+  POST http://localhost:8080/api/v1/dot-dong-gop [403 Forbidden, 576B, 9ms]
+  ✓  HTTP 403
+
+→ Phân quyền: xem01 kết thúc đợt -> 403
+  PUT http://localhost:8080/api/v1/dot-dong-gop/1/ket-thuc [403 Forbidden, 576B, 7ms]
+  ✓  HTTP 403
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               62 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               62 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │              109 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1795ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 26.54kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 17ms [min: 5ms, max: 86ms, s.d.: 17ms] │
+└───────────────────────────────────────────────────────────────┘

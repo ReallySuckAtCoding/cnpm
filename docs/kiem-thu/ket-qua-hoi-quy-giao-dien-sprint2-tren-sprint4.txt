@@ -1,0 +1,30 @@
+Đạt Menu có nhóm Dân cư (Nhân khẩu) và Thu phí
+Đạt US-007 Danh sách nhân khẩu có dữ liệu seed
+Đạt US-007 Bỏ trống trường bắt buộc → báo lỗi dưới trường
+Đạt US-007 Thêm nhân khẩu thành công, hiện trong danh sách
+Đạt US-007 Trùng số định danh → báo lỗi, không tạo
+Đạt US-008 Xem hộ HD001 tại hai ngày, thấy NK00003 ở ngày trước biến động
+Đạt US-008 Sổ biến động có bản ghi chuyển đi
+Đạt US-009 Danh sách tạm trú/tạm vắng có bản ghi seed
+Đạt US-011 Xem trước 80,55 m² × 7.500,5 = 604.165 đ (HALF_UP)
+Đạt US-011 Đơn giá 0 → "Đơn giá phải là số lớn hơn 0."
+Đạt US-012 Đợt DOT-2026-01 (có giao dịch) không có nút Xóa
+Đạt US-012 Ngày kết thúc < ngày bắt đầu → báo lỗi
+Đạt US-012 Tạo đợt thành công, mã tự sinh DOT-2026-xx
+Đạt US-005 xem01: trang Nhân khẩu ẩn nút Thêm
+Đạt US-005 xem01: xem được biểu phí nhưng ẩn nút tạo
+Đạt	Menu có nhóm Dân cư (Nhân khẩu) và Thu phí
+Đạt	US-007 Danh sách nhân khẩu có dữ liệu seed
+Đạt	US-007 Bỏ trống trường bắt buộc → báo lỗi dưới trường
+Đạt	US-007 Thêm nhân khẩu thành công, hiện trong danh sách
+Đạt	US-007 Trùng số định danh → báo lỗi, không tạo
+Đạt	US-008 Xem hộ HD001 tại hai ngày, thấy NK00003 ở ngày trước biến động
+Đạt	US-008 Sổ biến động có bản ghi chuyển đi
+Đạt	US-009 Danh sách tạm trú/tạm vắng có bản ghi seed
+Đạt	US-011 Xem trước 80,55 m² × 7.500,5 = 604.165 đ (HALF_UP)
+Đạt	US-011 Đơn giá 0 → "Đơn giá phải là số lớn hơn 0."
+Đạt	US-012 Đợt DOT-2026-01 (có giao dịch) không có nút Xóa
+Đạt	US-012 Ngày kết thúc < ngày bắt đầu → báo lỗi
+Đạt	US-012 Tạo đợt thành công, mã tự sinh DOT-2026-xx
+Đạt	US-005 xem01: trang Nhân khẩu ẩn nút Thêm
+Đạt	US-005 xem01: xem được biểu phí nhưng ẩn nút tạo

@@ -1,0 +1,255 @@
+newman
+
+BlueMoon Sprint 3 – kiểm thử API US-013, 014, 015, 016 + quyền THU_TIEN
+
+→ S-0 Đăng nhập admin
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.21kB, 105ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập bqt01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 75ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập xem01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 85ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập phi01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.14kB, 72ms]
+  ✓  HTTP 200
+
+→ S-0 Đăng nhập thu01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.11kB, 74ms]
+  ✓  HTTP 200
+
+→ Danh mục quyền có THU_TIEN (5 quyền)
+  GET http://localhost:8080/api/v1/danh-muc/phan-quyen [200 OK, 1.16kB, 9ms]
+  ✓  HTTP 200
+  ✓  5 quyền, có THU_TIEN
+
+→ Phân quyền: thu01 lập dự thảo -> 403
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/du-thao [403 Forbidden, 575B, 9ms]
+  ✓  HTTP 403
+
+→ Phân quyền: xem01 lập dự thảo -> 403
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/du-thao [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ Kỳ sai định dạng 2026-13 -> 400
+  POST http://localhost:8080/api/v1/ky-thu/2026-13/du-thao [400 Bad Request, 632B, 9ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ Kỳ quá xa (2099-01) -> 400
+  POST http://localhost:8080/api/v1/ky-thu/2099-01/du-thao [400 Bad Request, 695B, 9ms]
+  ✓  HTTP 400
+  ✓  loi_truong.thang
+
+→ AC-013A/B Lập dự thảo kỳ tháng sau: 20 hộ hợp lệ, HD030 vào danh sách lỗi
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/du-thao [200 OK, 19.16kB, 181ms]
+  ✓  HTTP 200
+  ✓  20 dự thảo
+  ✓  Hộ lỗi HD030 thiếu diện tích
+  ✓  Thông báo MH-03
+  ✓  HD001: 2 dòng, tổng = tổng các dòng đã làm tròn
+  ✓  AC-011C/013A: kỳ 01/2027 dùng đơn giá 5.500 → HD001 66,2 m² = 364.100 + 463.400 = 827.500
+
+→ AC-013C Lập lại dự thảo: không sinh bảng kê trùng, cùng id
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/du-thao [200 OK, 19.16kB, 121ms]
+  ✓  HTTP 200
+  ✓  Vẫn 20 bảng kê, HD001 giữ id
+
+→ AC-014B Phát hành thiếu hạn nộp -> 400
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/phat-hanh [400 Bad Request, 683B, 17ms]
+  ✓  HTTP 400
+  ✓  Thông báo MH-04
+
+→ AC-014B Hạn nộp trước hôm nay -> 400
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/phat-hanh [400 Bad Request, 660B, 11ms]
+  ✓  HTTP 400
+  ✓  ma_loi DU_LIEU_KHONG_HOP_LE
+
+→ Phân quyền: thu01 phát hành -> 403
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/phat-hanh [403 Forbidden, 576B, 10ms]
+  ✓  HTTP 403
+
+→ AC-014A Phát hành 20 bảng kê, chặn 1 hộ lỗi
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/phat-hanh [200 OK, 1.18kB, 175ms]
+  ✓  HTTP 200
+  ✓  20 phát hành, 1 bị chặn
+  ✓  Thông báo
+
+→ AC-014C Xem lại thông báo HD001: mã BK, hạn nộp, số tiền giữ nguyên
+  GET http://localhost:8080/api/v1/bang-ke/41 [200 OK, 1.38kB, 31ms]
+  ✓  HTTP 200
+  ✓  Mã BK-yyyyMM-HD001
+  ✓  Chưa nộp, hạn nộp đúng
+  ✓  Số tiền không đổi
+
+→ AC-014C Phát hành lần 2 -> 409 (không còn dự thảo)
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/phat-hanh [409 Conflict, 661B, 21ms]
+  ✓  HTTP 409
+  ✓  ma_loi KHONG_CO_BANG_KE_HOP_LE
+
+→ AC-013C Lập dự thảo sau phát hành: bảng kê đã phát hành giữ nguyên
+  POST http://localhost:8080/api/v1/ky-thu/2027-01/du-thao [200 OK, 20.1kB, 59ms]
+  ✓  HTTP 200
+  ✓  0 dự thảo, 20 đã phát hành
+
+→ AC-015B Thu 500.000 -> 400 SO_TIEN_KHONG_KHOP
+  POST http://localhost:8080/api/v1/thu-phi [400 Bad Request, 731B, 13ms]
+  ✓  HTTP 400
+  ✓  ma_loi SO_TIEN_KHONG_KHOP
+  ✓  Thông báo MH-05
+
+→ AC-015B Thu thừa 1 đồng -> 400
+  POST http://localhost:8080/api/v1/thu-phi [400 Bad Request, 731B, 12ms]
+  ✓  HTTP 400
+  ✓  ma_loi SO_TIEN_KHONG_KHOP
+
+→ MH-05 Thiếu hình thức thanh toán -> 400
+  POST http://localhost:8080/api/v1/thu-phi [400 Bad Request, 660B, 7ms]
+  ✓  HTTP 400
+  ✓  loi_truong.hinhThuc
+
+→ Phân quyền: phi01 (không có THU_TIEN) thu tiền -> 403
+  POST http://localhost:8080/api/v1/thu-phi [403 Forbidden, 576B, 7ms]
+  ✓  HTTP 403
+
+→ AC-015A Thu đủ một lần → 201, phiếu thu PT, giao dịch GD
+  POST http://localhost:8080/api/v1/thu-phi [201 Created, 1.19kB, 23ms]
+  ✓  HTTP 201
+  ✓  Số phiếu và mã giao dịch
+  ✓  Phiếu bắt buộc, 2 dòng, đúng tổng
+  ✓  Có số tiền bằng chữ
+
+→ AC-015A Bảng kê HD001 đã nộp, còn thiếu 0
+  GET http://localhost:8080/api/v1/bang-ke/41 [200 OK, 1.38kB, 11ms]
+  ✓  HTTP 200
+  ✓  DA_NOP, còn thiếu 0, có số phiếu
+
+→ AC-015C Gửi lặp cùng mã thao tác → 200, trả phiếu cũ
+  POST http://localhost:8080/api/v1/thu-phi [200 OK, 1.17kB, 16ms]
+  ✓  HTTP 200
+  ✓  Cùng số phiếu, đánh dấu ghi trước
+
+→ AC-015C Thu lại bảng kê đã nộp bằng mã mới → 409
+  POST http://localhost:8080/api/v1/thu-phi [409 Conflict, 694B, 13ms]
+  ✓  HTTP 409
+  ✓  ma_loi BANG_KE_DA_NOP
+  ✓  Thông báo nêu mã phiếu cũ
+
+→ NFR-012 Mã thao tác đã dùng cho bảng kê khác → 409
+  POST http://localhost:8080/api/v1/thu-phi [409 Conflict, 612B, 7ms]
+  ✓  HTTP 409
+  ✓  ma_loi MA_THAO_TAC_DA_DUNG
+
+→ MH-07 Xem phiếu thu (KHOAN_THU_XEM)
+  GET http://localhost:8080/api/v1/phieu-thu/PT-202612-00006 [200 OK, 1.17kB, 11ms]
+  ✓  HTTP 200
+  ✓  Nguồn là bảng kê HD001
+
+→ Phân quyền: bqt01 xem phiếu thu -> 403
+  GET http://localhost:8080/api/v1/phieu-thu/PT-202612-00006 [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ Dữ liệu demo: kỳ 11/2026 có bảng kê HD002 đã nộp, phiếu PT-202611-00001
+  GET http://localhost:8080/api/v1/bang-ke?thang=2026-11&trangThai=DA_NOP [200 OK, 842B, 13ms]
+  ✓  HTTP 200
+  ✓  Có PT-202611-00001
+
+→ Lọc bảng kê trạng thái sai -> 400
+  GET http://localhost:8080/api/v1/bang-ke?trangThai=ABC [400 Bad Request, 617B, 12ms]
+  ✓  HTTP 400
+
+→ Chuẩn bị: tạo đợt đóng góp đang mở
+  POST http://localhost:8080/api/v1/dot-dong-gop [201 Created, 756B, 26ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: tìm hộ HD001, HD002
+  GET http://localhost:8080/api/v1/ho-dan?tuKhoa=HD00&size=5 [200 OK, 1.99kB, 16ms]
+  ✓  HTTP 200
+
+→ AC-016A Ghi nhận 100.000 đ → 201, phiếu tự nguyện
+  POST http://localhost:8080/api/v1/dong-gop [201 Created, 1.08kB, 15ms]
+  ✓  HTTP 201
+  ✓  Phiếu TU_NGUYEN 100.000
+
+→ AC-016C Gửi lặp cùng mã → 200, cùng phiếu
+  POST http://localhost:8080/api/v1/dong-gop [200 OK, 1.07kB, 11ms]
+  ✓  HTTP 200
+  ✓  Cùng phiếu
+
+→ AC-016C Số tiền 0 đ -> 400
+  POST http://localhost:8080/api/v1/dong-gop [400 Bad Request, 660B, 11ms]
+  ✓  HTTP 400
+  ✓  loi_truong.soTien
+
+→ AC-016C Số tiền -5 đ -> 400
+  POST http://localhost:8080/api/v1/dong-gop [400 Bad Request, 660B, 10ms]
+  ✓  HTTP 400
+  ✓  loi_truong.soTien
+
+→ AC-016C Số tiền 1000,5 đ -> 400
+  POST http://localhost:8080/api/v1/dong-gop [400 Bad Request, 660B, 11ms]
+  ✓  HTTP 400
+  ✓  loi_truong.soTien
+
+→ MH-06 Thiếu hộ -> 400
+  POST http://localhost:8080/api/v1/dong-gop [400 Bad Request, 662B, 6ms]
+  ✓  HTTP 400
+  ✓  Vui lòng chọn hộ
+
+→ Phân quyền: phi01 ghi nhận đóng góp -> 403
+  POST http://localhost:8080/api/v1/dong-gop [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ AC-016B HD001 đã đóng góp 1 lần
+  GET http://localhost:8080/api/v1/dot-dong-gop/3/ho?tuKhoa=HD001 [200 OK, 611B, 9ms]
+  ✓  HTTP 200
+  ✓  DA_DONG_GOP, 1 lần, 100.000
+
+→ AC-016B HD002 chưa ghi nhận, không có số nợ
+  GET http://localhost:8080/api/v1/dot-dong-gop/3/ho?tuKhoa=HD002 [200 OK, 610B, 8ms]
+  ✓  HTTP 200
+  ✓  CHUA_GHI_NHAN, không có trường nợ
+
+→ AC-016A Tổng đợt tăng 100.000, 1 hộ tham gia
+  GET http://localhost:8080/api/v1/dot-dong-gop/3 [200 OK, 757B, 7ms]
+  ✓  HTTP 200
+  ✓  Tổng và số hộ
+
+→ AC-016D Kết thúc đợt
+  PUT http://localhost:8080/api/v1/dot-dong-gop/3/ket-thuc [200 OK, 774B, 11ms]
+  ✓  HTTP 200
+
+→ AC-016D Ghi nhận sau khi kết thúc -> 409
+  POST http://localhost:8080/api/v1/dong-gop [409 Conflict, 623B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi DOT_DA_KET_THUC
+  ✓  Thông báo MH-06
+
+→ AC-012C Đợt đã có giao dịch không xóa được
+  DELETE http://localhost:8080/api/v1/dot-dong-gop/3 [409 Conflict, 644B, 9ms]
+  ✓  HTTP 409
+  ✓  ma_loi DOT_DA_CO_GIAO_DICH
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                47 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                47 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                91 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1984ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 76.27kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 29ms [min: 6ms, max: 181ms, s.d.: 41ms] │
+└────────────────────────────────────────────────────────────────┘

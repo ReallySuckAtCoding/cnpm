@@ -1,0 +1,257 @@
+newman
+
+BlueMoon Sprint 1 – kiểm thử API US-001…006
+
+→ S-01 Đăng nhập admin
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.21kB, 99ms]
+  ✓  HTTP 200
+
+→ S-02 Đăng nhập bqt01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 82ms]
+  ✓  HTTP 200
+
+→ S-03 Đăng nhập xem01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 78ms]
+  ✓  HTTP 200
+
+→ AC-001A Đăng ký tài khoản mới -> Chờ duyệt
+  POST http://localhost:8080/api/v1/tai-khoan/dang-ky [201 Created, 746B, 102ms]
+  ✓  HTTP 201
+  ✓  CHO_DUYET
+
+→ AC-001B Trùng tên đăng nhập -> 409
+  POST http://localhost:8080/api/v1/tai-khoan/dang-ky [409 Conflict, 711B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi = TEN_DANG_NHAP_DA_TON_TAI
+
+→ AC-001E Tự gửi vaiTro khi đăng ký -> 400
+  POST http://localhost:8080/api/v1/tai-khoan/dang-ky [400 Bad Request, 660B, 4ms]
+  ✓  HTTP 400
+  ✓  ma_loi = TRUONG_KHONG_DUOC_PHEP
+
+→ AC-001D Tài khoản chờ duyệt đăng nhập -> 403
+  POST http://localhost:8080/api/v1/auth/dang-nhap [403 Forbidden, 621B, 74ms]
+  ✓  HTTP 403
+  ✓  ma_loi = TAI_KHOAN_CHO_DUYET
+
+→ AC-001 bqt01 (không phải Quản trị) duyệt -> 403
+  PUT http://localhost:8080/api/v1/tai-khoan/9/duyet [403 Forbidden, 576B, 21ms]
+  ✓  HTTP 403
+  ✓  ma_loi = KHONG_CO_QUYEN
+
+→ AC-001C Quản trị duyệt, cấp quyền HO_DAN_XEM
+  PUT http://localhost:8080/api/v1/tai-khoan/9/duyet [200 OK, 798B, 21ms]
+  ✓  HTTP 200
+  ✓  HOAT_DONG
+
+→ AC-001F Đăng nhập tài khoản bị từ chối -> 403
+  POST http://localhost:8080/api/v1/auth/dang-nhap [403 Forbidden, 612B, 76ms]
+  ✓  HTTP 403
+  ✓  ma_loi = TAI_KHOAN_BI_TU_CHOI
+
+→ AC-002A Tài khoản vừa duyệt đăng nhập
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.1kB, 75ms]
+  ✓  HTTP 200
+  ✓  có token
+
+→ AC-002B Sai mật khẩu -> 401 thông báo chung
+  POST http://localhost:8080/api/v1/auth/dang-nhap [401 Unauthorized, 587B, 72ms]
+  ✓  HTTP 401
+  ✓  ma_loi = SAI_THONG_TIN_DANG_NHAP
+
+→ AC-002B Tên không tồn tại -> 401 cùng thông báo
+  POST http://localhost:8080/api/v1/auth/dang-nhap [401 Unauthorized, 587B, 72ms]
+  ✓  HTTP 401
+  ✓  ma_loi = SAI_THONG_TIN_DANG_NHAP
+
+→ QD-04 Tài khoản bị khóa -> 403
+  POST http://localhost:8080/api/v1/auth/dang-nhap [403 Forbidden, 589B, 72ms]
+  ✓  HTTP 403
+  ✓  ma_loi = TAI_KHOAN_BI_KHOA
+
+→ Không token gọi API -> 401
+  GET http://localhost:8080/api/v1/ho-dan [401 Unauthorized, 575B, 5ms]
+  ✓  HTTP 401
+  ✓  ma_loi = CHUA_DANG_NHAP
+
+→ Token giả -> 401
+  GET http://localhost:8080/api/v1/ho-dan [401 Unauthorized, 591B, 4ms]
+  ✓  HTTP 401
+  ✓  ma_loi = TOKEN_KHONG_HOP_LE
+
+→ AC-004A Xem hồ sơ của mình
+  GET http://localhost:8080/api/v1/tai-khoan/me [200 OK, 788B, 14ms]
+  ✓  HTTP 200
+  ✓  đúng người
+
+→ AC-004A Sửa hồ sơ hợp lệ
+  PUT http://localhost:8080/api/v1/tai-khoan/me [200 OK, 800B, 18ms]
+  ✓  HTTP 200
+  ✓  đã lưu
+
+→ AC-004B SĐT/email sai định dạng -> 400
+  PUT http://localhost:8080/api/v1/tai-khoan/me [400 Bad Request, 731B, 9ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+  ✓  lỗi theo trường
+
+→ AC-004C Tự sửa vai trò qua hồ sơ -> 400
+  PUT http://localhost:8080/api/v1/tai-khoan/me [400 Bad Request, 660B, 9ms]
+  ✓  HTTP 400
+  ✓  ma_loi = TRUONG_KHONG_DUOC_PHEP
+
+→ AC-005A Có quyền HO_DAN_XEM xem danh sách hộ
+  GET http://localhost:8080/api/v1/ho-dan?page=0&size=5 [200 OK, 1.99kB, 20ms]
+  ✓  HTTP 200
+  ✓  có phân trang
+
+→ AC-005C Thiếu quyền HO_DAN_SUA tạo hộ -> 403
+  POST http://localhost:8080/api/v1/ho-dan [403 Forbidden, 576B, 16ms]
+  ✓  HTTP 403
+  ✓  ma_loi = KHONG_CO_QUYEN
+
+→ AC-005C Thành viên BQT gọi API quản trị -> 403
+  GET http://localhost:8080/api/v1/tai-khoan [403 Forbidden, 576B, 7ms]
+  ✓  HTTP 403
+  ✓  ma_loi = KHONG_CO_QUYEN
+
+→ AC-005A Quản trị thêm quyền HO_DAN_SUA (đổi quyền)
+  PUT http://localhost:8080/api/v1/tai-khoan/9/vai-tro [200 OK, 813B, 14ms]
+  ✓  HTTP 200
+
+→ QD-04 Token cũ sau đổi quyền -> 401
+  GET http://localhost:8080/api/v1/tai-khoan/me [401 Unauthorized, 586B, 5ms]
+  ✓  HTTP 401
+  ✓  ma_loi = PHIEN_HET_HAN
+
+→ AC-005A Đăng nhập lại nhận quyền mới
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.15kB, 75ms]
+  ✓  HTTP 200
+  ✓  có HO_DAN_SUA
+
+→ Quản trị không tự đổi vai trò của mình -> 409
+  PUT http://localhost:8080/api/v1/tai-khoan/1/vai-tro [409 Conflict, 578B, 9ms]
+  ✓  HTTP 409
+  ✓  ma_loi = KHONG_TU_DOI_QUYEN
+
+→ AC-006 Tìm căn hộ trống B-301
+  GET http://localhost:8080/api/v1/can-ho?tuKhoa=B-301&conTrong=true [200 OK, 686B, 19ms]
+  ✓  HTTP 200
+
+→ AC-006A Thêm hộ dân mới
+  POST http://localhost:8080/api/v1/ho-dan [201 Created, 930B, 27ms]
+  ✓  HTTP 201
+
+→ AC-006B Trùng mã hộ -> 409
+  POST http://localhost:8080/api/v1/ho-dan [409 Conflict, 612B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi = MA_HO_DA_TON_TAI
+
+→ AC-006B Căn hộ đã có hộ -> 409
+  POST http://localhost:8080/api/v1/ho-dan [409 Conflict, 668B, 13ms]
+  ✓  HTTP 409
+  ✓  ma_loi = CAN_HO_DA_CO_HO
+
+→ AC-006 Thiếu trường bắt buộc -> 400
+  POST http://localhost:8080/api/v1/ho-dan [400 Bad Request, 799B, 8ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+
+→ AC-006A Sửa thông tin hộ
+  PUT http://localhost:8080/api/v1/ho-dan/22 [200 OK, 1.08kB, 24ms]
+  ✓  HTTP 200
+
+→ AC-006D Xóa vật lý hộ -> 409
+  DELETE http://localhost:8080/api/v1/ho-dan/22 [409 Conflict, 631B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi = KHONG_XOA_VAT_LY
+
+→ AC-006D Ngừng hiệu lực hộ
+  PUT http://localhost:8080/api/v1/ho-dan/22/ngung-hieu-luc [200 OK, 1.25kB, 23ms]
+  ✓  HTTP 200
+  ✓  NGUNG
+
+→ AC-006 Xem chi tiết hộ có nhật ký
+  GET http://localhost:8080/api/v1/ho-dan/22 [200 OK, 1.24kB, 17ms]
+  ✓  HTTP 200
+  ✓  có nhật ký
+
+→ AC-006C Thêm căn hộ mới
+  POST http://localhost:8080/api/v1/can-ho [201 Created, 692B, 44ms]
+  ✓  HTTP 201
+
+→ AC-006C Diện tích 0 -> 400
+  POST http://localhost:8080/api/v1/can-ho/26/dien-tich [400 Bad Request, 655B, 15ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+
+→ AC-006C Cập nhật diện tích có hiệu lực mới
+  POST http://localhost:8080/api/v1/can-ho/26/dien-tich [200 OK, 761B, 29ms]
+  ✓  HTTP 200
+  ✓  lưu lịch sử 2 phiên bản
+
+→ AC-006C Ngày hiệu lực không sau bản hiện tại -> 409
+  POST http://localhost:8080/api/v1/can-ho/26/dien-tich [409 Conflict, 753B, 17ms]
+  ✓  HTTP 409
+  ✓  ma_loi = NGAY_HIEU_LUC_KHONG_HOP_LE
+
+→ Phân trang size=101 -> 400
+  GET http://localhost:8080/api/v1/ho-dan?size=101 [400 Bad Request, 574B, 13ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+
+→ AC-003B Mật khẩu hiện tại sai -> 400
+  PUT http://localhost:8080/api/v1/tai-khoan/me/mat-khau [400 Bad Request, 615B, 83ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+
+→ AC-003C Mật khẩu mới quá ngắn -> 400
+  PUT http://localhost:8080/api/v1/tai-khoan/me/mat-khau [400 Bad Request, 616B, 78ms]
+  ✓  HTTP 400
+  ✓  ma_loi = DU_LIEU_KHONG_HOP_LE
+
+→ AC-003A Đổi mật khẩu thành công
+  PUT http://localhost:8080/api/v1/tai-khoan/me/mat-khau [200 OK, 495B, 142ms]
+  ✓  HTTP 200
+
+→ AC-003A Token cũ sau đổi mật khẩu -> 401
+  GET http://localhost:8080/api/v1/tai-khoan/me [401 Unauthorized, 586B, 7ms]
+  ✓  HTTP 401
+  ✓  ma_loi = PHIEN_HET_HAN
+
+→ AC-003A Mật khẩu cũ không đăng nhập được
+  POST http://localhost:8080/api/v1/auth/dang-nhap [401 Unauthorized, 587B, 71ms]
+  ✓  HTTP 401
+
+→ AC-003A Đăng nhập bằng mật khẩu mới
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.15kB, 73ms]
+  ✓  HTTP 200
+
+→ AC-002C Đăng xuất
+  POST http://localhost:8080/api/v1/auth/dang-xuat [200 OK, 458B, 13ms]
+  ✓  HTTP 200
+
+→ AC-002C Token sau đăng xuất -> 401
+  GET http://localhost:8080/api/v1/tai-khoan/me [401 Unauthorized, 586B, 6ms]
+  ✓  HTTP 401
+  ✓  ma_loi = PHIEN_HET_HAN
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                49 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                49 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 4 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                87 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.5s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 17.11kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 36ms [min: 4ms, max: 142ms, s.d.: 34ms] │
+└────────────────────────────────────────────────────────────────┘
