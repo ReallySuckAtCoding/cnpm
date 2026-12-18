@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo dân cư – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Báo cáo dân cư</h1><p>GUI-14 Lọc và xuất danh sách dân cư · BM-US-010</p></div>
+    <div class="nhom-nut"><button class="nut nut-chinh" type="button" id="nut-xuat">Xuất Excel (XLSX)</button></div></div>
+  <div class="thong-bao thong-tin">Báo cáo hộ và nhân khẩu lấy theo mốc ngày; biến động và tạm trú/tạm vắng lấy theo khoảng ngày (tính cả hai đầu).
+    File xuất ghi rõ điều kiện lọc và không chứa số định danh. Mẫu hành chính riêng chỉ áp dụng khi được cung cấp.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="loai">Loại báo cáo</label><select class="o-nhap" id="loai" name="loai">
+      <option value="HO">Hộ dân tại mốc ngày</option><option value="NHAN_KHAU">Nhân khẩu cư trú tại mốc ngày</option>
+      <option value="BIEN_DONG">Biến động nhân khẩu trong khoảng</option><option value="TAM_TRU_TAM_VANG">Tạm trú / tạm vắng trong khoảng</option></select></div>
+    <div class="theo-moc"><label class="nhan-truong" for="ngay">Mốc ngày</label><input class="o-nhap" type="date" id="ngay" name="ngay"></div>
+    <div class="theo-khoang an"><label class="nhan-truong" for="tuNgay">Từ ngày</label><input class="o-nhap" type="date" id="tuNgay" name="tuNgay"></div>
+    <div class="theo-khoang an"><label class="nhan-truong" for="denNgay">Đến ngày</label><input class="o-nhap" type="date" id="denNgay" name="denNgay"></div>
+    <div><label class="nhan-truong" for="tuKhoa">Mã hộ, căn hộ, tên hoặc mã nhân khẩu</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
+    <button class="nut nut-phu" type="submit">Xem báo cáo</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <h2 class="tieu-de-phan" id="tieu-de-bc"></h2>
+  <p class="goi-y" id="dieu-kien"></p>
+  <div class="vung-bang"><table class="bang"><thead id="dau-bang"></thead>
+    <tbody id="than-bang"><tr><td class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('bao-cao-dan-cu', 'HO_DAN_XEM', 'Tra cứu & báo cáo / <b>Báo cáo dân cư</b>')) {
+  const form = document.getElementById('form-loc'), loi = document.getElementById('loi');
+  const qs = new URLSearchParams(location.search);
+  const t = new Date(), dauThang = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-01`;
+  form.loai.value = qs.get('loai') || 'HO';
+  form.ngay.value = qs.get('ngay') || homNay();
+  form.tuNgay.value = qs.get('tuNgay') || dauThang;
+  form.denNgay.value = qs.get('denNgay') || homNay();
+  form.tuKhoa.value = qs.get('tuKhoa') || '';
+  function capNhatO() {
+    const khoang = ['BIEN_DONG', 'TAM_TRU_TAM_VANG'].includes(form.loai.value);
+    document.querySelectorAll('.theo-khoang').forEach(x => x.classList.toggle('an', !khoang));
+    document.querySelectorAll('.theo-moc').forEach(x => x.classList.toggle('an', khoang));
+  }
+  function boLoc() {
+    const khoang = ['BIEN_DONG', 'TAM_TRU_TAM_VANG'].includes(form.loai.value);
+    return khoang ? { loai: form.loai.value, tuNgay: form.tuNgay.value, denNgay: form.denNgay.value, tuKhoa: form.tuKhoa.value }
+                  : { loai: form.loai.value, ngay: form.ngay.value, tuKhoa: form.tuKhoa.value };
+  }
+  function o(v, kieu) {
+    if (v === null || v === undefined || v === '') return '';
+    if (kieu === 'NGAY' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return ngay(v);
+    if (kieu === 'SO' || kieu === 'TIEN') return typeof v === 'number' ? v.toLocaleString('vi-VN') : e(v);
+    return e(v);
+  }
+  async function tai() {
+    loi.classList.add('an');
+    const q = truyVan(boLoc());
+    history.replaceState(null, '', '?' + q);
+    try {
+      const bc = await goiApi('/bao-cao/dan-cu?' + q);
+      const p = bc.phan[0];
+      document.getElementById('tieu-de-bc').textContent = bc.tieuDe;
+      document.getElementById('dieu-kien').textContent = 'Điều kiện lọc: ' + Object.entries(bc.boLoc).map(([k, v]) => `${k}: ${v}`).join(' · ');
+      document.getElementById('dau-bang').innerHTML = '<tr>' + p.cot.map(c => `<th class="${['SO', 'TIEN'].includes(c.kieu) ? 'so' : ''}">${e(c.ten)}</th>`).join('') + '</tr>';
+      document.getElementById('than-bang').innerHTML = p.dong.length
+        ? p.dong.map(d => '<tr>' + d.map((v, i) => `<td class="${['SO', 'TIEN'].includes(p.cot[i].kieu) ? 'so' : ''}">${o(v, p.cot[i].kieu)}</td>`).join('') + '</tr>').join('')
+          + (p.dongTong ? '<tr class="tong-cong">' + p.cot.map((c, i) => `<td class="${['SO', 'TIEN'].includes(c.kieu) ? 'so' : ''}">${o(p.dongTong[i], c.kieu)}</td>`).join('') + '</tr>' : '')
+        : `<tr><td colspan="${p.cot.length}" class="trang-thai-bang">Không có dữ liệu theo điều kiện lọc.</td></tr>`;
+    } catch (err) { loi.textContent = err.message; loi.classList.remove('an'); document.getElementById('than-bang').innerHTML = ''; }
+  }
+  form.loai.addEventListener('change', () => { capNhatO(); tai(); });
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(); });
+  document.getElementById('nut-xuat').addEventListener('click', ev => dangXuLy(ev.currentTarget, 'Đang xuất…', async () => {
+    try { const ten = await taiXuong('/bao-cao/dan-cu/xuat?' + truyVan(boLoc()), 'bao-cao-dan-cu.xlsx'); if (ten) toast('Đã xuất ' + ten); }
+    catch (err) { toast(err.message, 'loi'); }
+  }));
+  capNhatO();
+  tai();
+}
+</script>
+</body>
+</html>
